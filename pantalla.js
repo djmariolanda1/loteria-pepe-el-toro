@@ -122,11 +122,13 @@
     return stack(frame, index);
   }
 
-  function cycleDuration() {
-    return [0, 820, 670, 530, 420, 340][
-      Math.max(1, Math.min(5, state.speed))
-    ];
-  }
+  
+function cycleDuration() {
+  return [0, 560, 440, 320, 240, 190][
+    Math.max(1, Math.min(5, state.speed))
+  ];
+}
+
 
   function stopReel(slot) {
     const reel = animations.get(slot.id);
@@ -193,10 +195,12 @@
 
         animation.cancel();
 
-        track.firstElementChild.remove();
-        track.append(itemFor(candidate()));
 
-        requestAnimationFrame(nextFrame);
+track.firstElementChild.remove();
+track.append(itemFor(candidate()));
+
+nextFrame();
+
       }).catch(() => {
         // Cancelación normal al detener.
       });
