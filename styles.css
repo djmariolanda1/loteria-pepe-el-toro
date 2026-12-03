@@ -679,3 +679,57 @@
     0 0 10px rgba(0,0,0,.65);
   max-width: 90%;
 }
+
+/* ======================================
+   V1.7.2 — ACABADO FINAL DE PREMIOS
+   LOTERÍA PEPE EL TORO
+   ====================================== */
+
+/* Separación uniforme entre carta y premio */
+.slot .slot-stack {
+  gap: 8px;
+}
+
+/* Contenedor de las dos líneas */
+.slot .place-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Primera línea: lugar */
+.slot .place-title {
+  font-family: Georgia, serif;
+  font-size: clamp(18px, 1.9vw, 30px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff4cf;
+  white-space: nowrap;
+}
+
+/* Segunda línea: premio */
+.slot .place-prize {
+  font-family: Georgia, serif;
+  font-size: clamp(15px, 1.45vw, 23px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff4cf;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* Sombra idéntica para ambas líneas */
+.slot .place-title,
+.slot .place-prize {
+  text-shadow:
+    0 3px 5px rgba(0,0,0,.90),
+    0 0 8px rgba(0,0,0,.55);
+}
