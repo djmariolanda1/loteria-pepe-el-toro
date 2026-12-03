@@ -213,3 +213,141 @@
     transform: scale(1);
   }
 }
+
+
+/* LOTERÍA PEPE EL TORO — V1.5 FINAL */
+
+/* Distribución de los tres premios */
+.slots {
+  position: absolute;
+  inset: 23% 9% 8%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 4%;
+  align-items: center;
+}
+
+.slot {
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.slot-stack {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(6px, 1.1vh, 16px);
+}
+
+/* Cuadros cuadrados, blanco al 30% */
+.slot .prize-square {
+  width: min(19.5vw, 43vh, 300px);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
+  border: 3px solid #000;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.30);
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Texto inicial */
+.slot .question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+  color: #111;
+  text-align: center;
+  text-shadow: none;
+  animation: none;
+}
+
+.question span {
+  font: bold clamp(12px, 1.7vw, 30px) Georgia, serif;
+  line-height: 1.2;
+}
+
+/* Etiquetas de los premios */
+.place-label {
+  font: bold clamp(14px, 1.8vw, 30px) Georgia, serif;
+  color: #fff4cf;
+  text-align: center;
+  text-shadow: 0 3px 5px #000, 0 0 10px #0009;
+}
+
+/* Carta ganadora */
+.winner-frame {
+  display: grid;
+  place-items: center;
+  padding: 5%;
+  animation: winnerReveal .4s ease-out both;
+}
+
+.winner-frame > .card-img {
+  width: auto;
+  height: 82%;
+  max-width: 82%;
+  object-fit: contain;
+}
+
+/* Ruleta vertical */
+.roulette-frame {
+  padding: 5%;
+}
+
+.roulette-viewport {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.roulette-track {
+  height: 200%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.roulette-item {
+  flex: 0 0 50%;
+  height: 50%;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 2%;
+}
+
+.roulette-item > .card-img {
+  width: auto;
+  height: 82%;
+  max-width: 82%;
+  object-fit: contain;
+}
+
+.missing-card {
+  font: bold 13px Georgia, serif;
+  color: black;
+  text-align: center;
+}
+
+@keyframes winnerReveal {
+  from {
+    opacity: 0;
+    transform: scale(.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
