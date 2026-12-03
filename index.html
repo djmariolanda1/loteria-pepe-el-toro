@@ -1,0 +1,12 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pepe el Toro · Control DJ</title><link rel="stylesheet" href="./styles.css"><script src="./catalogo.js" defer></script><script src="./app.js" defer></script></head>
+<body class="dashboard"><header><div class="brand">PT</div><div><small>PEPE EL TORO · EXPERIENCIAS</small><h1>Lotería Regional Mexicana</h1></div><span class="chip">PANEL DJ · V1.0</span></header>
+<main class="layout"><section><div class="heading"><h2>Vista previa LED</h2><span>16:9</span></div><div class="preview"><iframe src="./pantalla.html?preview=1" title="Vista previa LED" allow="autoplay"></iframe></div>
+<div class="row"><button id="open-screen" class="primary">▣ Abrir pantalla LED</button><button id="restart" class="secondary">↻ Reiniciar partida</button></div>
+<p class="muted">Abre la ventana LED en el segundo monitor y activa pantalla completa desde esa ventana. Solo se sincronizan las ventanas de este navegador.</p></section>
+<aside><div class="heading"><div><small>CONTROL DEL DJ</small><h2>Operación en vivo</h2></div><span id="phase">LISTO</span></div>
+<div class="stats"><div>RONDA<strong id="round">1 de 3</strong></div><div>DISPONIBLES<strong id="available">54</strong></div></div>
+<div id="rounds" class="rounds"></div>
+<div class="speed"><label for="speed">Velocidad de ruleta</label><strong id="speed-label">Media</strong><input id="speed" type="range" min="1" max="5" value="3"></div>
+<div class="buttons"><button id="start" class="primary">▶ INICIAR SORTEO</button><button id="stop" class="danger" disabled>■ DETENER Y REVELAR</button><button id="celebrate" class="secondary" disabled>✦ CELEBRACIÓN FINAL</button></div>
+<p id="status" class="status" role="status" aria-live="polite">Esperando primer sorteo.</p></aside></main>
+<footer>Introducción: VirtualDJ · 3 sorteos sin repetición · Sin servidor local</footer></body></html>
