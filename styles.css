@@ -50,3 +50,166 @@
   0%   { transform: scale(0.965); opacity: 0.88; }
   100% { transform: scale(1); opacity: 1; }
 }
+/* =========================
+   V1.3 RULETA VERTICAL PRO
+   ========================= */
+
+.slots {
+  position: absolute;
+  inset: 23% 13.5% 7%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4%;
+  align-items: center;
+}
+
+.slot {
+  height: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* mismo tamaño para placeholders, ruleta y ganadores */
+.slot .question,
+.slot .roulette-frame,
+.slot .card-shell {
+  width: min(21vw, 320px);
+  aspect-ratio: 9 / 16;
+}
+
+/* marco elegante blanco con borde negro */
+.framed-placeholder {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f7f2 100%);
+  border: 4px solid #000;
+  border-radius: 20px;
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+  box-sizing: border-box;
+}
+
+/* placeholder de texto */
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #111;
+  animation: none;
+  text-shadow: none;
+}
+
+.question span {
+  font: 700 clamp(20px, 1.9vw, 34px) Georgia, serif;
+  line-height: 1.15;
+  max-width: 85%;
+}
+
+/* carta final ganadora */
+.card-shell {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  overflow: hidden;
+}
+
+.card-shell.winner {
+  animation: winnerReveal 0.38s cubic-bezier(.2, .8, .2, 1);
+}
+
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.28));
+}
+
+/* ruleta vertical */
+.roulette-frame {
+  position: relative;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.roulette-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.roulette-track {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-100%);
+  will-change: transform;
+}
+
+.roulette-item {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+}
+
+.roulette-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.25));
+}
+
+/* fallback si una imagen falla */
+.fallback-card {
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  height: 100%;
+  border: 3px double #9a3527;
+  border-radius: 10px;
+  background: #f5e4bd;
+  color: #56361c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  text-align: center;
+  padding: 10px;
+  font-family: Georgia, serif;
+}
+
+.fallback-card b {
+  font-size: clamp(20px, 2.2vw, 34px);
+}
+
+.fallback-card span {
+  font-size: clamp(28px, 3vw, 52px);
+  color: #a77a28;
+}
+
+.fallback-card strong {
+  font-size: clamp(14px, 1.2vw, 22px);
+}
+
+@keyframes winnerReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
