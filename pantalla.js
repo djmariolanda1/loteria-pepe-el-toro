@@ -5,7 +5,11 @@
   let state = loadState();
   const channel = new BroadcastChannel(CHANNEL_KEY);
   const animations = new Map();
-  const LABELS = ["1er lugar", "2do lugar", "3er lugar"];
+ const LABELS = [
+  { place: "1er lugar", prize: "cantarito" },
+  { place: "2do lugar", prize: "sombrero de shots" },
+  { place: "3er lugar", prize: "torito de shots" }
+];
   const $ = id => document.getElementById(id);
 
   const stage = $("stage");
