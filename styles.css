@@ -506,8 +506,53 @@
 }
 
 
-/* V1.6.1 — SUBIR LAS TRES CARTAS */
+/* ===================================
+   V1.6.2 — ALINEACIÓN SUPERIOR
+   =================================== */
 
+/* Área útil debajo de ¡GANADORES! */
+.slots {
+  top: 23%;
+  bottom: 7%;
+  align-items: start;
+}
+
+/* Cada columna inicia desde arriba */
+.slot {
+  align-items: start;
+}
+
+/* Eliminar centrado y desplazamientos anteriores */
 .slot-stack {
-  transform: translateY(-7vh);
+  transform: none;
+  justify-content: flex-start;
+  padding-top: 0;
+  gap: 12px;
+}
+
+/* Posición y altura de cartas ganadoras */
+.slot .prize-square.winner-frame {
+  height: 55vh;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+/* Mismo tamaño durante la ruleta */
+.slot .prize-square.roulette-frame {
+  height: 55vh;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+/* Etiquetas debajo de las cartas */
+.slot .place-label {
+  margin-top: 0;
+  position: relative;
+  font-size: clamp(18px, 2vw, 30px);
+  line-height: 1.2;
+}
+
+/* Los cuadros pendientes siguen cuadrados */
+.slot .prize-square.question {
+  aspect-ratio: 1 / 1;
 }
