@@ -351,3 +351,10 @@
     transform: scale(1);
   }
 }
+
+
+/* CORRECCIÓN V1.5.1 — RULETA VERTICAL */
+
+.slot .roulette-track {
+  transform: translateY(0);
+}
