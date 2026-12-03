@@ -358,3 +358,149 @@
 .slot .roulette-track {
   transform: translateY(0);
 }
+
+
+/* ============================================
+   LOTERÍA PEPE EL TORO — V1.6
+   CARTAS GRANDES SIN CUADRO DURANTE SORTEO
+   ============================================ */
+
+/* Distribución dentro del visual */
+.slots {
+  position: absolute;
+  inset: 23% 9% 7%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 4%;
+  align-items: center;
+}
+
+/* Cada premio ocupa una columna */
+.slot {
+  height: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+}
+
+.slot-stack {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 1.3vh, 16px);
+}
+
+/* CUADRO: SOLO PARA PREMIOS PENDIENTES */
+.slot .prize-square.question {
+  width: min(20vw, 33vh);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  border: 3px solid #000;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.30);
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  padding: 8%;
+}
+
+/* Texto inicial */
+.slot .question span {
+  color: #111;
+  font: bold clamp(14px, 1.7vw, 30px) Georgia, serif;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* AL INICIAR EL SORTEO:
+   desaparecer fondo y borde */
+.slot .prize-square.roulette-frame {
+  width: 100%;
+  height: 57vh;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* RUEDA VERTICAL LIBRE */
+.roulette-viewport {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.roulette-track {
+  height: 200%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.roulette-item {
+  flex: 0 0 50%;
+  height: 50%;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+/* Cartas grandes durante el sorteo */
+.roulette-item > .card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgba(0,0,0,.35));
+}
+
+/* GANADOR REVELADO:
+   tampoco tendrá cuadro blanco */
+.slot .prize-square.winner-frame {
+  width: 100%;
+  height: 57vh;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+  display: grid;
+  place-items: center;
+}
+
+/* Carta ganadora a tamaño grande */
+.winner-frame > .card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 15px rgba(0,0,0,.4));
+}
+
+/* Etiquetas permanentes debajo */
+.place-label {
+  flex: 0 0 auto;
+  font: bold clamp(18px, 2vw, 32px) Georgia, serif;
+  color: #fff4cf;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow:
+    0 3px 5px #000,
+    0 0 10px rgba(0,0,0,.65);
+}
