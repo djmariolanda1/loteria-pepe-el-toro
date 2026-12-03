@@ -95,17 +95,25 @@
     return item;
   }
 
-  function stack(frame, index) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "slot-stack";
+ function stack(frame, index) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "slot-stack";
 
-    const label = document.createElement("div");
-    label.className = "place-label";
-    label.textContent = LABELS[index];
+  const label = document.createElement("div");
+  label.className = "place-label";
 
-    wrapper.append(frame, label);
-    return wrapper;
-  }
+  const place = document.createElement("div");
+  place.className = "place-title";
+  place.textContent = LABELS[index].place;
+
+  const prize = document.createElement("div");
+  prize.className = "place-prize";
+  prize.textContent = LABELS[index].prize;
+
+  label.append(place, prize);
+  wrapper.append(frame, label);
+  return wrapper;
+}
 
   function placeholder(index) {
     const frame = document.createElement("div");
