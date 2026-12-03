@@ -1,12 +1,13 @@
+
 (function () {
   "use strict";
 
   let state = loadState();
   const channel = new BroadcastChannel(CHANNEL_KEY);
-  const spinning = new Map();
-  let celebrated = false;
+  const animations = new Map();
+  const LABELS = ["1er lugar", "2do lugar", "3er lugar"];
+  const $ = id => document.getElementById(id);
 
-  const $ = (id) => document.getElementById(id);
   const stage = $("stage");
   const video = $("video");
   const warning = $("warning");
@@ -15,91 +16,136 @@
     document.body.classList.add("is-preview");
   }
 
-  video.onerror = () => {
+  video.addEventListener("error", () => {
     stage.classList.add("no-video");
     warning.hidden = false;
-    warning.textContent = "Pendiente: video LOOP GANADORES.mp4";
-  };
+    warning.textContent =
+      "No se pudo cargar LOOP GANADORES.mp4";
+  });
 
-  video.onloadeddata = () => {
+  video.addEventListener("loadeddata", () => {
     stage.classList.remove("no-video");
     warning.hidden = true;
-  };
+  });
 
-  function preloadCards() {
-    CARDS.forEach((c) => {
-      const img = new Image();
-      img.src = c.src;
-    });
+  // Precarga progresiva de las 54 cartas
+  const cache = new Map();
+
+  function warmCard(id) {
+    if (cache.has(id)) return;
+
+    const image = new Image();
+    image.src = CARDS[id - 1].src;
+    cache.set(id, image);
   }
 
-  function randomCardId() {
-    return 1 + Math.floor(Math.random() * 54);
+  let preloadIndex = 1;
+
+  function warmNext() {
+    if (preloadIndex > CARDS.length) return;
+    warmCard(preloadIndex++);
+    setTimeout(warmNext, 120);
   }
 
-  function speedMs(level) {
-    return [0, 170, 120, 85, 60, 42][level];
+  warmNext();
+
+  function candidate() {
+    const remaining = CARDS.filter(
+      c => !state.winners.includes(c.id)
+    );
+
+    if (!remaining.length) return 1;
+
+    const id = remaining[
+      Math.floor(Math.random() * remaining.length)
+    ].id;
+
+    warmCard(id);
+    return id;
   }
 
-  function question() {
-    const q = document.createElement("div");
-    q.className = "question framed-placeholder";
-    q.innerHTML = `<span>¿Quién será el ganador?</span>`;
-    return q;
-  }
-
-  function fallback(c) {
-    const d = document.createElement("div");
-    d.className = "fallback-card";
-
-    const a = document.createElement("b");
-    const b = document.createElement("span");
-    const t = document.createElement("strong");
-
-    a.textContent = c.num;
-    b.textContent = "✦";
-    t.textContent = c.name;
-
-    d.append(a, b, t);
-    return d;
-  }
-
-  function createCardImage(cardId) {
-    const c = CARDS[cardId - 1];
+  function imageFor(id) {
     const img = document.createElement("img");
-    img.src = c.src;
-    img.alt = c.name;
+
+    img.src = CARDS[id - 1].src;
+    img.alt = CARDS[id - 1].name;
     img.className = "card-img";
+
+    img.onerror = () => {
+      img.style.display = "none";
+
+      const note = document.createElement("span");
+      note.className = "missing-card";
+      note.textContent = CARDS[id - 1].name;
+
+      img.parentNode?.append(note);
+    };
+
     return img;
   }
 
-  function createStaticWinner(cardId) {
-    const c = CARDS[cardId - 1];
-    const wrap = document.createElement("div");
-    wrap.className = "card-shell framed-placeholder winner-frame";
-
-    const img = createCardImage(cardId);
-    img.onerror = () => wrap.replaceChildren(fallback(c));
-
-    wrap.appendChild(img);
-    return wrap;
-  }
-
-  function createReelItem(cardId) {
-    const c = CARDS[cardId - 1];
+  function itemFor(id) {
     const item = document.createElement("div");
     item.className = "roulette-item";
-
-    const img = createCardImage(cardId);
-    img.onerror = () => item.replaceChildren(fallback(c));
-
-    item.appendChild(img);
+    item.append(imageFor(id));
     return item;
   }
 
-  function createReel() {
+  function stack(frame, index) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "slot-stack";
+
+    const label = document.createElement("div");
+    label.className = "place-label";
+    label.textContent = LABELS[index];
+
+    wrapper.append(frame, label);
+    return wrapper;
+  }
+
+  function placeholder(index) {
     const frame = document.createElement("div");
-    frame.className = "roulette-frame framed-placeholder";
+    frame.className = "prize-square question";
+
+    const text = document.createElement("span");
+    text.textContent = "¿Quién será el ganador?";
+
+    frame.append(text);
+    return stack(frame, index);
+  }
+
+  function winnerCard(id, index) {
+    const frame = document.createElement("div");
+    frame.className = "prize-square winner-frame";
+
+    frame.append(imageFor(id));
+    return stack(frame, index);
+  }
+
+  function cycleDuration() {
+    return [0, 820, 670, 530, 420, 340][
+      Math.max(1, Math.min(5, state.speed))
+    ];
+  }
+
+  function stopReel(slot) {
+    const reel = animations.get(slot.id);
+    if (!reel) return;
+
+    reel.active = false;
+
+    if (reel.animation) {
+      reel.animation.cancel();
+    }
+
+    animations.delete(slot.id);
+  }
+
+  function startReel(slot, index) {
+    if (animations.has(slot.id)) return;
+
+    const frame = document.createElement("div");
+    frame.className = "prize-square roulette-frame";
 
     const viewport = document.createElement("div");
     viewport.className = "roulette-viewport";
@@ -107,143 +153,136 @@
     const track = document.createElement("div");
     track.className = "roulette-track";
 
-    // 3 cartas visibles en secuencia; se ve la del centro
-    track.appendChild(createReelItem(randomCardId()));
-    track.appendChild(createReelItem(randomCardId()));
-    track.appendChild(createReelItem(randomCardId()));
+    track.append(
+      itemFor(candidate()),
+      itemFor(candidate())
+    );
 
-    viewport.appendChild(track);
-    frame.appendChild(viewport);
+    viewport.append(track);
+    frame.append(viewport);
 
-    return {
-      frame,
-      track,
-      busy: false
-    };
-  }
+    slot.replaceChildren(stack(frame, index));
+    slot.dataset.mode = "spinning";
 
-  function advanceReel(reel) {
-    if (reel.busy) return;
-    reel.busy = true;
-
-    const track = reel.track;
-    const newItem = createReelItem(randomCardId());
-    track.appendChild(newItem);
-
-    track.style.transition = "transform 120ms linear";
-    track.style.transform = "translateY(-200%)";
-
-    const done = () => {
-      track.removeEventListener("transitionend", done);
-
-      if (track.firstElementChild) {
-        track.removeChild(track.firstElementChild);
-      }
-
-      track.style.transition = "none";
-      track.style.transform = "translateY(-100%)";
-
-      // fuerza reflow para que el siguiente movimiento sí anime
-      void track.offsetHeight;
-
-      reel.busy = false;
+    const reel = {
+      active: true,
+      animation: null
     };
 
-    track.addEventListener("transitionend", done, { once: true });
-  }
+    animations.set(slot.id, reel);
 
-  function startSpin(slot) {
-    const key = slot.id;
-    let spin = spinning.get(key);
+    function nextFrame() {
+      if (!reel.active || !track.isConnected) return;
 
-    if (!spin) {
-      const reel = createReel();
-      slot.replaceChildren(reel.frame);
-      slot.dataset.mode = "spin";
-      spin = {
-        reel,
-        timer: null,
-        speed: state.speed
-      };
-      spinning.set(key, spin);
+      const animation = track.animate(
+        [
+          { transform: "translateY(0)" },
+          { transform: "translateY(-50%)" }
+        ],
+        {
+          duration: cycleDuration(),
+          easing: "linear",
+          fill: "forwards"
+        }
+      );
 
-      // arranque inmediato para que no se sienta “tieso”
-      advanceReel(reel);
+      reel.animation = animation;
+
+      animation.finished.then(() => {
+        if (!reel.active) return;
+
+        animation.cancel();
+
+        track.firstElementChild.remove();
+        track.append(itemFor(candidate()));
+
+        requestAnimationFrame(nextFrame);
+      }).catch(() => {
+        // Cancelación normal al detener.
+      });
     }
 
-    if (!spin.timer || spin.speed !== state.speed) {
-      if (spin.timer) clearInterval(spin.timer);
-      spin.speed = state.speed;
-      spin.timer = setInterval(() => advanceReel(spin.reel), speedMs(state.speed));
-    }
-  }
-
-  function stopSpin(slot) {
-    const key = slot.id;
-    const spin = spinning.get(key);
-    if (!spin) return;
-
-    if (spin.timer) clearInterval(spin.timer);
-    spinning.delete(key);
+    requestAnimationFrame(nextFrame);
   }
 
   function draw() {
-    const n = state.winners.length;
+    for (let index = 0; index < 3; index++) {
+      const slot = $("slot" + index);
+      const winnerId = state.winners[index];
 
-    for (let i = 0; i < 3; i++) {
-      const slot = $("slot" + i);
-      const winner = state.winners[i];
+      if (winnerId) {
+        stopReel(slot);
 
-      if (winner) {
-        stopSpin(slot);
-        const mode = "winner-" + winner;
-        if (slot.dataset.mode !== mode) {
-          slot.replaceChildren(createStaticWinner(winner));
-          slot.dataset.mode = mode;
-          slot.firstChild.classList.add("winner");
+        const key = "winner-" + winnerId;
+
+        if (slot.dataset.mode !== key) {
+          slot.replaceChildren(
+            winnerCard(winnerId, index)
+          );
+
+          slot.dataset.mode = key;
         }
-      } else if (i === n && state.running) {
-        startSpin(slot);
+
+      } else if (
+        state.running &&
+        index === state.winners.length
+      ) {
+        startReel(slot, index);
+
       } else {
-        stopSpin(slot);
+        stopReel(slot);
+
         if (slot.dataset.mode !== "question") {
-          slot.replaceChildren(question());
+          slot.replaceChildren(placeholder(index));
           slot.dataset.mode = "question";
         }
       }
     }
+  }
 
-    if (state.celebrate && !celebrated) {
-      celebrated = true;
+  let lastCelebration = false;
+
+  function render() {
+    draw();
+
+    if (state.celebrate && !lastCelebration) {
       const layer = $("sparkles");
       layer.replaceChildren();
 
       for (let i = 0; i < 25; i++) {
-        const s = document.createElement("span");
-        s.className = "spark";
-        s.textContent = "✦";
-        s.style.left = (5 + ((i * 37) % 90)) + "%";
-        s.style.top = (10 + ((i * 19) % 80)) + "%";
-        layer.appendChild(s);
+        const star = document.createElement("span");
+
+        star.className = "spark";
+        star.textContent = "✦";
+
+        star.style.left =
+          (5 + (i * 37 % 90)) + "%";
+
+        star.style.top =
+          (10 + (i * 19 % 80)) + "%";
+
+        layer.append(star);
       }
 
-      setTimeout(() => layer.replaceChildren(), 2200);
+      setTimeout(() => {
+        layer.replaceChildren();
+      }, 2200);
     }
 
-    if (!state.celebrate) celebrated = false;
+    lastCelebration = !!state.celebrate;
   }
 
-  channel.onmessage = (e) => {
+  channel.onmessage = e => {
     if (e.data?.type === "state") {
       state = e.data.state;
-      draw();
+      render();
     }
   };
 
-  window.addEventListener("storage", (e) => {
+  window.addEventListener("storage", e => {
     if (e.key === STATE_KEY) {
       state = loadState();
-      draw();
+      render();
     }
   });
 
@@ -255,7 +294,9 @@
     }
   };
 
-  preloadCards();
-  draw();
-  channel.postMessage({ type: "request" });
+  render();
+
+  channel.postMessage({
+    type: "request"
+  });
 })();
